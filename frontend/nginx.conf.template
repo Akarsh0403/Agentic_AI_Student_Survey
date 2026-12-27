@@ -1,0 +1,25 @@
+# SWE 645 Extra Credit - Agentic Student Survey | Author: Akarsh Reddy Sattu
+# Nginx config: serves the React build and reverse-proxies /api to backend and /agent to the LangGraph agent service.
+# ${BACKEND_URL} and ${AGENT_URL} are substituted at container start by the official nginx image (envsubst).
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location /api/ {
+        proxy_pass ${BACKEND_URL};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location /agent/ {
+        proxy_pass ${AGENT_URL};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_read_timeout 120s;
+    }
+
+    location / {
+        try_files $uri /index.html;
+    }
+}

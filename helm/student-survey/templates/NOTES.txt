@@ -1,0 +1,14 @@
+Student Survey deployed (release: {{ .Release.Name }}).
+
+Get the frontend URL:
+{{- if eq .Values.frontend.service.type "LoadBalancer" }}
+  kubectl get svc {{ .Values.frontend.name }} -w     # wait for EXTERNAL-IP
+  then open http://<EXTERNAL-IP>/
+{{- else if eq .Values.frontend.service.type "NodePort" }}
+  open http://<NODE-IP>:{{ .Values.frontend.service.nodePort }}/
+{{- else }}
+  kubectl port-forward svc/{{ .Values.frontend.name }} 8080:{{ .Values.frontend.service.port }}
+  then open http://localhost:8080/
+{{- end }}
+
+Backend API docs (via frontend proxy): <frontend-url>/api/health

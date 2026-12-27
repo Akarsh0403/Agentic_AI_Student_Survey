@@ -1,0 +1,63 @@
+{
+  "info": {
+    "name": "SWE 645 HW3 - Student Survey API",
+    "description": "CRUD tests for the Student Survey FastAPI backend. Author: Akarsh Reddy Sattu. Set {{baseUrl}} to http://localhost:8000 (local) or http://<frontend-url> (Kubernetes, proxied via /api).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "surveyId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+    },
+    {
+      "name": "Create survey",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('201 Created', () => pm.response.to.have.status(201));",
+          "pm.collectionVariables.set('surveyId', pm.response.json().id);"
+        ] }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/surveys",
+        "body": { "mode": "raw", "raw": "{\n  \"first_name\": \"Jane\",\n  \"last_name\": \"Doe\",\n  \"street_address\": \"4400 University Dr\",\n  \"city\": \"Fairfax\",\n  \"state\": \"VA\",\n  \"zip\": \"22030\",\n  \"telephone\": \"703-555-1234\",\n  \"email\": \"jane@gmu.edu\",\n  \"survey_date\": \"2026-11-12\",\n  \"liked_most\": [\"students\", \"sports\"],\n  \"interest_source\": \"internet\",\n  \"recommendation\": \"Very Likely\"\n}" }
+      }
+    },
+    {
+      "name": "List all surveys",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/surveys" }
+    },
+    {
+      "name": "Get survey by id",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/surveys/{{surveyId}}" }
+    },
+    {
+      "name": "Update survey",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/surveys/{{surveyId}}",
+        "body": { "mode": "raw", "raw": "{\n  \"city\": \"Arlington\",\n  \"liked_most\": [\"campus\", \"atmosphere\"],\n  \"recommendation\": \"Likely\"\n}" }
+      }
+    },
+    {
+      "name": "Create survey - invalid (expect 422)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/surveys",
+        "body": { "mode": "raw", "raw": "{\n  \"first_name\": \"\",\n  \"zip\": \"abc\"\n}" }
+      }
+    },
+    {
+      "name": "Delete survey",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/surveys/{{surveyId}}" }
+    }
+  ]
+}

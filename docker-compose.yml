@@ -1,0 +1,39 @@
+# SWE 645 Extra Credit - Agentic Student Survey | Author: Akarsh Reddy Sattu
+# Local end-to-end run (MySQL + FastAPI/MCP backend + LangGraph agent + React frontend).
+# Usage: docker compose up --build   ->  open http://localhost:8080
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: surveydb
+    ports: ["3306:3306"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpass"]
+      interval: 5s
+      retries: 20
+
+  student-survey-backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: mysql+pymysql://root:rootpass@db:3306/surveydb
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  student-survey-agent:
+    build: ./agent
+    env_file:
+      - ./agent/.env
+    environment:
+      MCP_SERVER_URL: http://student-survey-backend:8000/mcp
+    ports: ["8001:8001"]
+    depends_on: [student-survey-backend]
+
+  student-survey-frontend:
+    build: ./frontend
+    environment:
+      BACKEND_URL: http://student-survey-backend:8000
+      AGENT_URL: http://student-survey-agent:8001
+    ports: ["8080:80"]
+    depends_on: [student-survey-backend, student-survey-agent]

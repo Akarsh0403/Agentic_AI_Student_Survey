@@ -1,0 +1,30 @@
+# SWE 645 Extra Credit - Agentic Student Survey | Author: Akarsh Reddy Sattu
+# Values for running all 4 pods on local Kubernetes (Docker Desktop):
+# frontend + agent + backend/MCP + in-cluster MySQL.
+# Usage:
+#   helm upgrade --install student-survey helm/student-survey -f helm/values-local.yaml --set llm.geminiApiKey="<YOUR_KEY>"
+backend:
+  image:
+    repository: student-survey-backend
+    tag: "2.0"
+    pullPolicy: IfNotPresent
+agent:
+  image:
+    repository: student-survey-agent
+    tag: "2.0"
+    pullPolicy: IfNotPresent
+  llmProvider: "gemini"
+  llmModel: "gemini-3.5-flash-lite"
+frontend:
+  image:
+    repository: student-survey-frontend
+    tag: "2.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: LoadBalancer   # Docker Desktop exposes this on http://localhost
+    port: 80
+mysql:
+  enabled: true
+database:
+  name: surveydb
+  password: Survey2026pass
